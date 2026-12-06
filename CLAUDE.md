@@ -15,3 +15,7 @@ Dotfiles managed with chezmoi; see README.md for how they're used.
 - Don't test on a real Mac. Push and let `.github/workflows/test.yml` test on
   GitHub's macOS runners (free for this public repo).
 - Scripts in `tools/` must run on stock macOS: bash 3.2, BSD tools, no Python.
+- TDD applies to code with logic: scripts in `tools/` and `ci/`, chezmoi
+  `run_` scripts, and template conditionals that decide what each profile
+  gets. It doesn't apply to settings in dotfiles (a tmux option, a vim
+  mapping, an alias); change those without adding a test.
