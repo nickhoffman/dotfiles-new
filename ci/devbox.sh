@@ -43,7 +43,7 @@ check "vim plugins from archives exist" test -f ~/.vim/bundle/vim-prettier/READM
 check "git settings are in ~/.config/git/config" git config --global --get diff.algorithm
 check "no osxkeychain credential helper" test -z "$(git config --get credential.helper)"
 check "~/.gitconfig is left to the machine" test ! -e ~/.gitconfig
-check "no zsh or Mac files" test ! -e ~/.zshrc -a ! -e ~/.zprofile -a ! -e ~/.p10k.zsh -a ! -e ~/.config/ghostty
+check "no zsh or Mac files" test ! -e ~/.zshrc -a ! -e ~/.zprofile -a ! -e ~/.p10k.zsh -a ! -e ~/.config/ghostty -a ! -e ~/.local/bin/opencode_pair_with_phone
 check "Claude Code settings have the devbox keys" grep -q '"model": "opus"' ~/.claude/settings.json
 check "no Mac-only Claude Code settings" sh -c '! grep -q osascript ~/.claude/settings.json'
 check "bash loads the shared aliases" bash -ic 'alias ll' < /dev/null

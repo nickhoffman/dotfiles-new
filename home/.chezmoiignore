@@ -14,6 +14,7 @@
 .irbrc
 .local/bin/git-wtf
 .local/bin/toggle_bluetooth_devices.sh
+.local/bin/opencode_pair_with_phone
 .p10k.zsh
 .tmux-mac.conf
 .tmuxp
