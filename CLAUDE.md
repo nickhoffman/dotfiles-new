@@ -11,7 +11,8 @@ Dotfiles managed with chezmoi; see README.md for how they're used.
   `tools/migrate-mac.sh` only lets chezmoi change a file that matches the old
   repo's committed version.
 - Never add app data (`~/.claude/projects`, `~/.config/gcloud`, `~/.config/stripe`,
-  `~/.config/devbox/env`) to the repo. It's public.
+  `~/.config/devbox/env`) or secrets (`~/.config/secrets`) to the repo. It's
+  public. `.chezmoiignore` keeps `chezmoi add` out of `~/.config/secrets`.
 - Don't test on a real Mac. Push and let `.github/workflows/test.yml` test on
   GitHub's macOS runners (free for this public repo).
 - Scripts in `tools/` must run on stock macOS: bash 3.2, BSD tools, no Python.
