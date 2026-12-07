@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Pairs the OpenCode phone app with this Mac's OpenCode service over Tailscale.
+#
+# `opencode pair` prints a one-time link to http://127.0.0.1:<port>, which the
+# phone can't reach. `tailscale serve` proxies https://<this Mac>.<tailnet>.ts.net
+# to that port, so this swaps in that hostname and prints the link as a QR code.
+#
+# OPENCODE_PAIR_TIMEOUT: seconds to wait for `opencode pair` to print its link
+# (default 30).
+set -euo pipefail
+
+timeout="${OPENCODE_PAIR_TIMEOUT:-30}"
+
+fail() { echo "opencode_pair_with_phone: $*" >&2; exit 1; }
+
+tailscale_cli() {
+  if command -v tailscale > /dev/null; then
+    tailscale "$@"
+  else
+    /Applications/Tailscale.app/Contents/MacOS/Tailscale "$@"
+  fi
+}
+
+# This Mac's MagicDNS name, such as laptop.tail1234.ts.net, without the final dot.
+tailnet_hostname() {
+  local name
+  name=$(tailscale_cli status --json | plutil -extract Self.DNSName raw -o - - 2> /dev/null) || name=''
+  echo "${name%.}"
+}
+
+# Prints the first /auth/connect/ link in a file, without terminal colours.
+connect_link() {
+  sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' "$1" |
+    grep -Eo 'https?://[^[:space:]/]+/auth/connect/[A-Za-z0-9._~%-]+' |
+    head -n 1 || true
+}
+
+# Check everything else first: each `opencode pair` link can be used only once.
+command -v qrencode > /dev/null || fail 'qrencode is missing. Install it with: brew install qrencode'
+host=$(tailnet_hostname)
+[ -n "$host" ] || fail 'no MagicDNS name from Tailscale. Is Tailscale running and connected, with MagicDNS on?'
+
+work=$(mktemp -d "${TMPDIR:-/tmp}/opencode-pair.XXXXXX")
+pair_pid=''
+cleanup() {
+  [ -n "$pair_pid" ] && kill "$pair_pid" 2> /dev/null
+  rm -rf "$work"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+# `opencode pair` runs in the background so its own QR code, which points at
+# 127.0.0.1, never reaches the terminal. Wait until it prints a link or exits.
+opencode pair > "$work/pair.log" 2>&1 &
+pair_pid=$!
+deadline=$(( $(date +%s) + timeout ))
+link=''
+while :; do
+  link=$(connect_link "$work/pair.log")
+  [ -n "$link" ] && break
+  kill -0 "$pair_pid" 2> /dev/null || break
+  [ "$(date +%s)" -lt "$deadline" ] || break
+  sleep 0.2
+done
+
+if [ -z "$link" ]; then
+  link=$(connect_link "$work/pair.log")
+fi
+if [ -z "$link" ]; then
+  cat "$work/pair.log" >&2
+  fail "\`opencode pair\` printed no link. If the service isn't running, start it with: opencode service start"
+fi
+
+phone_link="https://$host/auth/connect/${link#*/auth/connect/}"
+
+qrencode -t ansiutf8 "$phone_link"
+echo
+echo "$phone_link"
+echo
+echo 'Scan this with the OpenCode app, or paste the link into its server address'
+echo 'field. Not the Camera app or a browser: opening the link there uses it up.'
+echo 'The link works once and expires in 5 minutes.'
+
+# If `opencode pair` is still running, let it finish rather than cut it short.
+wait "$pair_pid" || true
+pair_pid=''
