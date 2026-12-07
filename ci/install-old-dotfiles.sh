@@ -39,9 +39,10 @@ phase "Launching each app once so it writes its first-run preferences"
 # Clear the quarantine mark first, as clicking "Open" in Gatekeeper's first-launch
 # prompt does; otherwise `open` waits on that prompt. Quit with signals, not
 # osascript, which can wait on an Apple Events permission prompt. Preferences go
-# through cfprefsd, which saves them even when the app is killed.
+# through cfprefsd, which saves them even when the app is killed. Alfred and
+# Bartender put their major version in the app name, so match any version.
 launch_failures=()
-for path in /Applications/{Ghostty,Rectangle,AltTab,"Alfred 5","Bartender 7","CleanShot X"}.app; do
+for path in /Applications/{Ghostty,Rectangle,AltTab,"Alfred "*,"Bartender "*,"CleanShot X"}.app; do
   name=$(basename "$path" .app)
   xattr -dr com.apple.quarantine "$path" 2>/dev/null || true
   if with_time_limit 30 open -g "$path"; then
