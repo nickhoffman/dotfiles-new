@@ -162,6 +162,7 @@ case "$scenario" in
     check "Alfred syncs to the new repo" test "$(defaults read com.runningwithcrayons.Alfred-Preferences syncfolder)" = "~/src/dotfiles-new/alfred"
     check "Alfred uses the preferences in the new repo" test "$(alfred_pref current)" = "$HOME/src/dotfiles-new/alfred/Alfred.alfredpreferences"
     check "Alfred 5 syncs to the new repo" test "$(alfred_pref syncfolders.5)" = "~/src/dotfiles-new/alfred"
+    check "Alfred 6 syncs to the new repo" test "$(alfred_pref syncfolders.6)" = "~/src/dotfiles-new/alfred"
     check "Alfred keeps its local hash" test "$(alfred_pref localhash)" = 73ce1a76e26060e47f2b0dd000b1598449deacc8
     check "Alfred's untracked local preference moved with it" test -f "$HOME/src/dotfiles-new/alfred/Alfred.alfredpreferences/preferences/local/73ce1a76e26060e47f2b0dd000b1598449deacc8/appearance/prefs.plist"
     check "existing app preferences were not overwritten" test "$(defaults read com.knollsoft.Rectangle 2>/dev/null | shasum -a 256)" = "$rectangle_before"
