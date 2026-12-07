@@ -1,6 +1,10 @@
 # Templated per machine. Paths are targets relative to ~.
 {{- $mac := eq .chezmoi.os "darwin" }}
 
+# Every machine: API keys. Ignoring them stops `chezmoi add` copying them
+# into this public repo.
+.config/secrets
+
 {{- if not $mac }}
 # macOS only
 .bundle
