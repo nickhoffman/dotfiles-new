@@ -64,6 +64,14 @@ jobs:
             ${{ runner.temp }}/baseline
             ${{ runner.temp }}/out
 
+  scripts:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test opencode_pair_with_phone
+        run: ci/test-opencode-pair-with-phone.sh
+
   fresh-mac:
     runs-on: macos-latest
     timeout-minutes: 45
