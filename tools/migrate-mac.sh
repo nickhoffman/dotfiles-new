@@ -36,7 +36,7 @@ assume_yes=0
 mode=migrate
 rollback_dir=""
 state_root="$HOME/.dotfiles-migration"
-# Alfred 5 reads its sync folder from here. Its syncfolder default is only a copy.
+# Alfred reads its sync folder from here. Its syncfolder default is only a copy.
 alfred_prefs="$HOME/Library/Application Support/Alfred/prefs.json"
 
 # Old-repo entries the new setup doesn't deploy. Their links are removed
